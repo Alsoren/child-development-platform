@@ -1,4 +1,5 @@
 import AppLayout, { Section } from '../components/AppLayout';
+import Entries from '../components/Entries';
 import LinkedChildren from '../components/LinkedChildren';
 import SummaryCard from '../components/SummaryCard';
 import TaskBoard from '../components/TaskBoard';
@@ -21,7 +22,9 @@ export default function SpecialistPage() {
       <Section title="Assigned tasks">
         {childId && <TaskBoard key={childId} childId={childId} />}
       </Section>
-      <Section title="Entries" />
+      <Section title="Entries">
+        {childId && <Entries key={childId} childId={childId} canAdd />}
+      </Section>
       <Section title="AI summary">
         {childId && <SummaryCard key={childId} childId={childId} />}
       </Section>

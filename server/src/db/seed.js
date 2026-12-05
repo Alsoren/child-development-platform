@@ -16,7 +16,7 @@ const day = (offset, time = '10:00') => {
 
 const seed = db.transaction(() => {
   // Reset: drop and recreate, so an old app.db always gets the current schema
-  ['summary_feedback', 'summary_sources', 'summaries', 'tasks', 'events', 'specialist_links', 'children', 'users'].forEach((t) =>
+  ['summary_feedback', 'summary_sources', 'summaries', 'entries', 'tasks', 'events', 'specialist_links', 'children', 'users'].forEach((t) =>
     db.exec(`DROP TABLE IF EXISTS ${t}`)
   );
   db.exec(schemaSql);
@@ -52,6 +52,10 @@ const seed = db.transaction(() => {
   insertTask.run(childId, teacherId, 'Read for 20 minutes', 'Read one chapter of a book.', 'Language', day(2, '18:00'), 'pending', null);
   insertTask.run(childId, teacherId, 'Practice counting to 50', null, 'Cognitive', day(0, '18:00'), 'done', day(0, '17:30'));
   insertTask.run(childId, parentId, 'Share a toy with a friend', 'Play together for 15 minutes.', 'Social', day(1, '19:00'), 'pending', null);
+
+  const insertEntry = db.prepare('INSERT INTO entries (child_id, author_id, entry_date, text) VALUES (?, ?, ?, ?)');
+  insertEntry.run(childId, teacherId, day(-2).slice(0, 10), 'Took part in the group reading and answered two questions.');
+  insertEntry.run(childId, teacherId, day(-1).slice(0, 10), 'Needed a short break during counting, then finished the task.');
 });
 
 seed();
