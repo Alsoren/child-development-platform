@@ -1,20 +1,22 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import Entries from './Entries';
-import { addEntry, getEntries } from '../api/entries';
+import { addEntry, getEntries, updateEntry } from '../api/entries';
 
 vi.mock('../api/entries', () => ({
   getEntries: vi.fn(),
   addEntry: vi.fn(),
+  updateEntry: vi.fn(),
 }));
 
 const entries = [
-  { id: 2, entryDate: '2026-12-04', authorName: 'Demo Teacher', text: 'Took turns in the group game.', edited: true },
-  { id: 1, entryDate: '2026-12-02', authorName: 'Demo Teacher', text: 'Needed a short break.', edited: false },
+  { id: 2, authorId: 7, entryDate: '2026-12-04', authorName: 'Demo Teacher', text: 'Took turns in the group game.', edited: true },
+  { id: 1, authorId: 8, entryDate: '2026-12-02', authorName: 'Demo Teacher', text: 'Needed a short break.', edited: false },
 ];
 
 beforeEach(() => {
   vi.clearAllMocks();
+  localStorage.setItem('user', JSON.stringify({ id: 7, role: 'specialist' }));
   getEntries.mockResolvedValue({ entries });
 });
 
@@ -76,5 +78,56 @@ describe('Entries', () => {
     getEntries.mockRejectedValue(new Error("You are not allowed to read this child's entries."));
     render(<Entries childId={5} />);
     expect((await screen.findByRole('alert')).textContent).toBe("You are not allowed to read this child's entries.");
+  });
+
+  it('offers "Edit" only on the entries written by the logged-in specialist (US-M5-02)', async () => {
+    render(<Entries childId={5} canAdd />);
+    await screen.findByText('Needed a short break.');
+    expect(screen.getAllByRole('button', { name: 'Edit' })).toHaveLength(1);
+  });
+
+  it('offers no "Edit" to a reader who may not add entries', async () => {
+    render(<Entries childId={5} />);
+    await screen.findByText('Needed a short break.');
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+  });
+
+  it('edits an entry, sends the new text and reloads the list (US-M5-02)', async () => {
+    updateEntry.mockResolvedValue({ entry: {} });
+    render(<Entries childId={5} canAdd />);
+    await screen.findByText('Needed a short break.');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(screen.getByLabelText('Edit observation').value).toBe('Took turns in the group game.');
+    fireEvent.change(screen.getByLabelText('Edit observation'), { target: { value: 'Took turns and shared.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(updateEntry).toHaveBeenCalledWith(5, 2, { text: 'Took turns and shared.' }));
+    await waitFor(() => expect(getEntries).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByLabelText('Edit observation')).toBeNull());
+  });
+
+  it('shows the message from the API and keeps the edit form open', async () => {
+    updateEntry.mockRejectedValue(new Error('You can only edit your own entries.'));
+    render(<Entries childId={5} canAdd />);
+    await screen.findByText('Needed a short break.');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe('You can only edit your own entries.');
+    expect(screen.getByLabelText('Edit observation')).toBeTruthy();
+  });
+
+  it('closes the edit form on Cancel without saving', async () => {
+    render(<Entries childId={5} canAdd />);
+    await screen.findByText('Needed a short break.');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByLabelText('Edit observation')).toBeNull();
+    expect(updateEntry).not.toHaveBeenCalled();
+    expect(screen.getByText('Took turns in the group game.')).toBeTruthy();
   });
 });
