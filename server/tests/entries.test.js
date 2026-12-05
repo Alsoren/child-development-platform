@@ -303,3 +303,42 @@ describe('PUT /api/children/:id/entries/:entryId (US-M5-02)', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('limit of 2000 characters for the text of an entry', () => {
+  const teacher = () => bearer(teacherId, 'specialist');
+  const edit = (id, text) =>
+    request(app).put(`/api/children/${childId}/entries/${id}`).set('Authorization', teacher()).send({ text });
+  const row = (id) => db.prepare('SELECT * FROM entries WHERE id = ?').get(id);
+
+  test('accepts a text of exactly 2000 characters when adding', async () => {
+    const res = await post(teacher(), { entryDate: '2026-12-06', text: 'a'.repeat(2000) });
+    expect(res.status).toBe(201);
+    expect(res.body.entry.text).toHaveLength(2000);
+  });
+
+  test('counts the length after trimming the spaces around the text', async () => {
+    const res = await post(teacher(), { entryDate: '2026-12-06', text: `  ${'a'.repeat(2000)}  ` });
+    expect(res.status).toBe(201);
+  });
+
+  test('rejects a text of 2001 characters when adding (400) and saves nothing', async () => {
+    const before = entryCount();
+    const res = await post(teacher(), { entryDate: '2026-12-06', text: 'a'.repeat(2001) });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/2000/);
+    expect(entryCount()).toBe(before);
+  });
+
+  test('applies the same limit when editing', async () => {
+    const created = await post(teacher(), { entryDate: '2026-12-06', text: 'Short' });
+    const id = created.body.entry.id;
+
+    const tooLong = await edit(id, 'a'.repeat(2001));
+    expect(tooLong.status).toBe(400);
+    expect(row(id)).toMatchObject({ text: 'Short', edited: 0 });
+
+    const ok = await edit(id, 'a'.repeat(2000));
+    expect(ok.status).toBe(200);
+    expect(ok.body.entry.text).toHaveLength(2000);
+  });
+});

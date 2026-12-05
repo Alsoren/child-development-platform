@@ -3,6 +3,17 @@ const { isParentOf, isLinkedSpecialist } = require('../repositories/linksReposit
 const { parseDate } = require('../utils/dates');
 const HttpError = require('../utils/httpError');
 
+// Entries go into the AI summary (M8), so one entry may not be arbitrarily long.
+const MAX_TEXT_LENGTH = 2000;
+
+// The text of an entry, trimmed. It is required and at most MAX_TEXT_LENGTH characters.
+function cleanText(text) {
+  const clean = typeof text === 'string' ? text.trim() : '';
+  if (!clean) throw new HttpError(400, 'Text is required.');
+  if (clean.length > MAX_TEXT_LENGTH) throw new HttpError(400, `Text must be at most ${MAX_TEXT_LENGTH} characters.`);
+  return clean;
+}
+
 const toEntry = (row) => ({
   id: row.id,
   childId: row.child_id,
@@ -31,10 +42,7 @@ function createEntry(user, childIdParam, body) {
   const { entryDate, text } = body || {};
   if (!parseDate(entryDate)) throw new HttpError(400, 'Entry date must be a valid date (YYYY-MM-DD).');
 
-  const cleanText = typeof text === 'string' ? text.trim() : '';
-  if (!cleanText) throw new HttpError(400, 'Text is required.');
-
-  const row = entriesRepository.insert({ childId, authorId: user.id, entryDate, text: cleanText });
+  const row = entriesRepository.insert({ childId, authorId: user.id, entryDate, text: cleanText(text) });
   return toEntry(row);
 }
 
@@ -57,10 +65,7 @@ function updateEntry(user, childIdParam, entryIdParam, body) {
   const { entryDate = entry.entry_date, text } = body || {};
   if (!parseDate(entryDate)) throw new HttpError(400, 'Entry date must be a valid date (YYYY-MM-DD).');
 
-  const cleanText = typeof text === 'string' ? text.trim() : '';
-  if (!cleanText) throw new HttpError(400, 'Text is required.');
-
-  return toEntry(entriesRepository.update(entryId, { entryDate, text: cleanText }));
+  return toEntry(entriesRepository.update(entryId, { entryDate, text: cleanText(text) }));
 }
 
 // US-M5-01 (the entry appears in the list), US-M5-03 and US-M5-04: the parent of the child and a

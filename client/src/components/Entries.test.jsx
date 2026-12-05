@@ -130,4 +130,13 @@ describe('Entries', () => {
     expect(updateEntry).not.toHaveBeenCalled();
     expect(screen.getByText('Took turns in the group game.')).toBeTruthy();
   });
+
+  it('limits the text of an entry to 2000 characters, when adding and when editing', async () => {
+    render(<Entries childId={5} canAdd />);
+    await screen.findByText('Needed a short break.');
+    expect(screen.getByLabelText('Observation').maxLength).toBe(2000);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(screen.getByLabelText('Edit observation').maxLength).toBe(2000);
+  });
 });

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { updateEntry } from '../api/entries';
+import { MAX_ENTRY_LENGTH } from '../utils/entries';
 
 // One entry. Its author can edit the text; the server then marks the entry "edited" (US-M5-02).
 export default function EntryItem({ entry, childId, canEdit, onSaved }) {
@@ -39,8 +40,8 @@ export default function EntryItem({ entry, childId, canEdit, onSaved }) {
       {editing ? (
         <form onSubmit={handleSubmit} className="mt-1 flex flex-col gap-2">
           <label htmlFor={`entry-edit-${entry.id}`} className="sr-only">Edit observation</label>
-          <textarea id={`entry-edit-${entry.id}`} value={text} rows={3} required onChange={(e) => setText(e.target.value)}
-            className="p-2 border border-slate-300 rounded-md" />
+          <textarea id={`entry-edit-${entry.id}`} value={text} rows={3} required maxLength={MAX_ENTRY_LENGTH}
+            onChange={(e) => setText(e.target.value)} className="p-2 border border-slate-300 rounded-md" />
 
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
