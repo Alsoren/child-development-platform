@@ -19,4 +19,11 @@ const insert = ({ childId, authorId, entryDate, text }) => {
 const findByChild = (childId) =>
   db.prepare(`${SELECT_ENTRY} WHERE e.child_id = ? ORDER BY e.entry_date DESC, e.id DESC`).all(childId);
 
-module.exports = { findById, insert, findByChild };
+// A change always sets the "edited" mark and the time of the change (US-M5-02).
+const update = (id, { entryDate, text }) => {
+  db.prepare("UPDATE entries SET entry_date = ?, text = ?, edited = 1, edited_at = datetime('now') WHERE id = ?")
+    .run(entryDate, text, id);
+  return findById(id);
+};
+
+module.exports = { findById, insert, findByChild, update };
