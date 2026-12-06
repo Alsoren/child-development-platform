@@ -5,6 +5,7 @@ import LinkedChildren from '../components/LinkedChildren';
 import SummaryCard from '../components/SummaryCard';
 import TaskBoard from '../components/TaskBoard';
 import WeeklySchedule from '../components/WeeklySchedule';
+import WeeklyStats from '../components/WeeklyStats';
 import { useChildren } from '../hooks/useChildren';
 
 export default function SpecialistPage() {
@@ -25,6 +26,9 @@ export default function SpecialistPage() {
       </Section>
       <Section title="Entries">
         {childId && <Entries key={childId} childId={childId} canAdd />}
+      </Section>
+      <Section title="Weekly statistics">
+        {childId && <WeeklyStats key={childId} childId={childId} />}
       </Section>
       <Section title="AI summary">
         {childId && <SummaryCard key={childId} childId={childId} />}

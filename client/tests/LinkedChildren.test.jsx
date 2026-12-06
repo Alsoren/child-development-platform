@@ -15,6 +15,7 @@ vi.mock('../src/api/links', async (importOriginal) => ({
 // Keep the page test about the child list only.
 vi.mock('../src/components/WeeklySchedule', () => ({ default: ({ childId }) => <p>Schedule of child {childId}</p> }));
 vi.mock('../src/components/TaskBoard', () => ({ default: ({ childId }) => <p>Tasks of child {childId}</p> }));
+vi.mock('../src/components/WeeklyStats', () => ({ default: () => <p>Statistics</p> }));
 vi.mock('../src/components/Documents', () => ({ default: () => <p>Documents list</p> }));
 
 const ada = { id: 1, name: 'Ada' };

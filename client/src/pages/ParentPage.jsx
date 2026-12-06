@@ -6,6 +6,7 @@ import LinkedSpecialists from '../components/LinkedSpecialists';
 import SummaryCard from '../components/SummaryCard';
 import TaskBoard from '../components/TaskBoard';
 import WeeklySchedule from '../components/WeeklySchedule';
+import WeeklyStats from '../components/WeeklyStats';
 import { getChildren } from '../api/links';
 
 export default function ParentPage() {
@@ -51,7 +52,9 @@ export default function ParentPage() {
       <Section title="Documents">
         {childId && <Documents key={childId} childId={childId} />}
       </Section>
-      <Section title="Weekly statistics" />
+      <Section title="Weekly statistics">
+        {childId && <WeeklyStats key={childId} childId={childId} />}
+      </Section>
       <Section title="AI summary">
         {childId && <SummaryCard key={childId} childId={childId} />}
       </Section>
