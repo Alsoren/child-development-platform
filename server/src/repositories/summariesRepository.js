@@ -4,14 +4,19 @@ const findChildName = (childId) => db.prepare('SELECT name FROM children WHERE i
 
 const findById = (id) => db.prepare('SELECT * FROM summaries WHERE id = ?').get(id);
 
-// The records a summary is based on. Tasks come with their title and due date so the screen can
-// show readable links; the join is a LEFT JOIN so a source never disappears if its record is gone.
+// The records a summary is based on, with a readable title so the screen can show links: a task
+// by its title and due date, an observation by its date and author. The joins are LEFT JOINs so a
+// source never disappears if its record is gone.
 const findSources = (summaryId) =>
   db
     .prepare(
-      `SELECT s.source_type, s.source_id, t.title, t.due_date
+      `SELECT s.source_type, s.source_id,
+              COALESCE(t.title, 'Observation of ' || e.entry_date || ' by ' || u.name) AS title,
+              t.due_date
        FROM summary_sources s
        LEFT JOIN tasks t ON s.source_type = 'task' AND t.id = s.source_id
+       LEFT JOIN entries e ON s.source_type = 'entry' AND e.id = s.source_id
+       LEFT JOIN users u ON u.id = e.author_id
        WHERE s.summary_id = ? ORDER BY s.id`
     )
     .all(summaryId);
