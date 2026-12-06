@@ -23,6 +23,7 @@ vi.mock('../src/components/TaskBoard', () => ({ default: () => <p>Tasks</p> }));
 vi.mock('../src/components/LinkedSpecialists', () => ({ default: () => <p>Specialists</p> }));
 vi.mock('../src/components/SummaryCard', () => ({ default: () => <p>Summary</p> }));
 vi.mock('../src/components/Documents', () => ({ default: () => <p>Documents list</p> }));
+vi.mock('../src/components/WeeklyStats', () => ({ default: () => <p>Statistics</p> }));
 
 const ada = { id: 1, name: 'Ada' };
 const ben = { id: 2, name: 'Ben' };

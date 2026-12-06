@@ -7,6 +7,7 @@ const entryRoutes = require('./routes/entryRoutes');
 const documentRoutes = require('./routes/documentRoutes');
 const linkRoutes = require('./routes/linkRoutes');
 const summaryRoutes = require('./routes/summaryRoutes');
+const statsRoutes = require('./routes/statsRoutes');
 const feedbackRoutes = require('./routes/feedbackRoutes');
 const skeletonRoutes = require('./routes/skeletonRoutes');
 const { authenticate } = require('./middleware/auth');
@@ -16,7 +17,7 @@ app.use(cors());
 app.use(express.json());
 
 app.use('/api/auth', authRoutes);
-app.use('/api/children', authenticate, eventRoutes, taskRoutes, entryRoutes, documentRoutes, linkRoutes, summaryRoutes);
+app.use('/api/children', authenticate, eventRoutes, taskRoutes, entryRoutes, documentRoutes, linkRoutes, summaryRoutes, statsRoutes);
 app.use('/api/summaries', authenticate, feedbackRoutes);
 app.use('/api', skeletonRoutes);
 

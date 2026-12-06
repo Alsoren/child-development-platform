@@ -225,7 +225,7 @@ There is no registration endpoint: parent, specialist and child accounts are cre
 | GET | `/api/children/:id/documents` | List documents | M6 | Planned |
 | POST | `/api/children/:id/documents` | Upload a PDF or image (multipart) | M6 | Planned |
 | GET | `/api/children/:id/documents/:docId/download` | Download or view a document | M6 | Planned |
-| GET | `/api/children/:id/stats?week=` | Completion rate, total and by area | M7 | Planned |
+| GET | `/api/children/:id/stats?week=` | Completion rate of the week, computed in code. Returns `{ weekStart, weekEnd, total, done, rate }`; `rate` is a whole percentage, or `null` when the week has no tasks. Parent and linked specialist only. The split by area follows (US-M7-02) | M7 | Implemented (total) |
 | POST | `/api/children/:id/summary?week=` | Generate an AI summary for the caller's role. `201` with `{ summary }`; `502` if the AI provider fails. A summary has `sources` (`type`, `id`, `title`, `dueDate`) and `myFeedback` (`helpful`, `incorrect` or `null`, the caller's own vote) | M8 | Implemented |
 | GET | `/api/children/:id/summary?week=` | Latest summary of the week for the caller's role. Returns `{ weekStart, weekEnd, summary }`; `summary` is `null` if there is none yet | M8 | Implemented |
 | POST | `/api/summaries/:summaryId/feedback` | Body `{ rating }` with `helpful` or `incorrect`. Returns `{ feedback: { summaryId, rating } }`. Only for a parent or a currently linked specialist, and only for a summary written for their own role; otherwise `404` (same answer as for an unknown id); `400` for another rating | M8 | Implemented |
