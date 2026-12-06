@@ -1,4 +1,5 @@
 const tasksRepository = require('../repositories/tasksRepository');
+const { DEVELOPMENT_AREAS } = require('./taskService');
 const { weekRange } = require('../utils/dates');
 const HttpError = require('../utils/httpError');
 
@@ -11,6 +12,14 @@ function completionRate(tasks) {
   return { total, done, rate: total === 0 ? null : Math.round((done / total) * 100) };
 }
 
+// US-M7-02: the same rate for each development area that has tasks in the week, in the fixed
+// area order. Areas without tasks are left out, so no area shows a meaningless 0%.
+function ratesByArea(tasks) {
+  return DEVELOPMENT_AREAS
+    .map((area) => ({ area, ...completionRate(tasks.filter((t) => t.development_area === area)) }))
+    .filter((a) => a.total > 0);
+}
+
 // The statistics of the Monday to Sunday week that contains `week` (today if it is not given).
 // The route has already checked the role and the current access to the child.
 function getWeeklyStats(childId, week) {
@@ -18,7 +27,7 @@ function getWeeklyStats(childId, week) {
   if (!range) throw new HttpError(400, 'Week must be a date (YYYY-MM-DD).');
 
   const tasks = tasksRepository.findDueInRange(childId, range.weekStart, range.nextWeekStart);
-  return { weekStart: range.weekStart, weekEnd: range.weekEnd, ...completionRate(tasks) };
+  return { weekStart: range.weekStart, weekEnd: range.weekEnd, ...completionRate(tasks), byArea: ratesByArea(tasks) };
 }
 
-module.exports = { completionRate, getWeeklyStats };
+module.exports = { completionRate, ratesByArea, getWeeklyStats };
