@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import AppLayout, { Section } from '../components/AppLayout';
+import Documents from '../components/Documents';
+import Entries from '../components/Entries';
 import LinkedSpecialists from '../components/LinkedSpecialists';
 import SummaryCard from '../components/SummaryCard';
 import TaskBoard from '../components/TaskBoard';
@@ -43,8 +45,12 @@ export default function ParentPage() {
       <Section title="Linked specialists">
         {childId && <LinkedSpecialists key={childId} childId={childId} />}
       </Section>
-      <Section title="Specialist entries" />
-      <Section title="Documents" />
+      <Section title="Specialist entries">
+        {childId && <Entries key={childId} childId={childId} />}
+      </Section>
+      <Section title="Documents">
+        {childId && <Documents key={childId} childId={childId} />}
+      </Section>
       <Section title="Weekly statistics" />
       <Section title="AI summary">
         {childId && <SummaryCard key={childId} childId={childId} />}

@@ -1,4 +1,5 @@
 import AppLayout, { Section } from '../components/AppLayout';
+import Documents from '../components/Documents';
 import Entries from '../components/Entries';
 import LinkedChildren from '../components/LinkedChildren';
 import SummaryCard from '../components/SummaryCard';
@@ -28,7 +29,9 @@ export default function SpecialistPage() {
       <Section title="AI summary">
         {childId && <SummaryCard key={childId} childId={childId} />}
       </Section>
-      <Section title="Documents" />
+      <Section title="Documents">
+        {childId && <Documents key={childId} childId={childId} />}
+      </Section>
     </AppLayout>
   );
 }

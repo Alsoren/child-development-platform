@@ -9,6 +9,15 @@ const create = (req, res, next) => {
   }
 };
 
+const update = (req, res, next) => {
+  try {
+    const entry = entryService.updateEntry(req.user, req.params.id, req.params.entryId, req.body);
+    res.json({ entry });
+  } catch (err) {
+    next(err);
+  }
+};
+
 const list = (req, res, next) => {
   try {
     res.json(entryService.listEntries(req.user, req.params.id));
@@ -17,4 +26,4 @@ const list = (req, res, next) => {
   }
 };
 
-module.exports = { create, list };
+module.exports = { create, update, list };

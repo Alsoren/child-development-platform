@@ -34,6 +34,19 @@ describe('apiFetch', () => {
     expect(options.body).toBe('{"email":"a@example.com"}');
   });
 
+  it('sends a file upload (FormData) as it is, without a JSON content type', async () => {
+    const fetch = mockResponse(201, { document: {} });
+    vi.stubGlobal('fetch', fetch);
+
+    const form = new FormData();
+    form.append('file', new File(['%PDF-'], 'a.pdf', { type: 'application/pdf' }));
+    await apiFetch('/children/1/documents', { method: 'POST', body: form });
+    const [, options] = fetch.mock.calls[0];
+    expect(options.body).toBe(form);
+    expect(options.headers['Content-Type']).toBeUndefined();
+    expect(options.headers.Authorization).toBe('Bearer abc');
+  });
+
   it('throws the error message from the API', async () => {
     vi.stubGlobal('fetch', mockResponse(404, { error: 'No registered specialist with this email.' }));
     await expect(apiFetch('/x')).rejects.toThrow('No registered specialist with this email.');

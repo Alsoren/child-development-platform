@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { addEntry } from '../api/entries';
 import { today } from '../utils/week';
+import { MAX_ENTRY_LENGTH } from '../utils/entries';
 
 // US-M5-01: a linked specialist adds a dated observation about the child.
 export default function EntryForm({ childId, onAdded }) {
@@ -31,7 +32,7 @@ export default function EntryForm({ childId, onAdded }) {
         className="p-2 border border-slate-300 rounded-md" />
 
       <label htmlFor="entry-text" className="text-sm font-semibold">Observation</label>
-      <textarea id="entry-text" value={text} rows={3} required onChange={(e) => setText(e.target.value)}
+      <textarea id="entry-text" value={text} rows={3} required maxLength={MAX_ENTRY_LENGTH} onChange={(e) => setText(e.target.value)}
         className="p-2 border border-slate-300 rounded-md" />
 
       {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
