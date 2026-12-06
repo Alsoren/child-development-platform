@@ -50,6 +50,18 @@ CREATE TABLE IF NOT EXISTS tasks (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- M5: dated observations written by linked specialists (US-M5-01 to US-M5-04).
+CREATE TABLE IF NOT EXISTS entries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  child_id INTEGER NOT NULL REFERENCES children(id) ON DELETE CASCADE,
+  author_id INTEGER NOT NULL REFERENCES users(id),
+  entry_date TEXT NOT NULL,
+  text TEXT NOT NULL,
+  edited INTEGER NOT NULL DEFAULT 0 CHECK (edited IN (0, 1)),
+  edited_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS summaries (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   child_id INTEGER NOT NULL REFERENCES children(id) ON DELETE CASCADE,

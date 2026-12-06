@@ -3,6 +3,7 @@ const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
 const eventRoutes = require('./routes/eventRoutes');
 const taskRoutes = require('./routes/taskRoutes');
+const entryRoutes = require('./routes/entryRoutes');
 const linkRoutes = require('./routes/linkRoutes');
 const summaryRoutes = require('./routes/summaryRoutes');
 const feedbackRoutes = require('./routes/feedbackRoutes');
@@ -14,7 +15,7 @@ app.use(cors());
 app.use(express.json());
 
 app.use('/api/auth', authRoutes);
-app.use('/api/children', authenticate, eventRoutes, taskRoutes, linkRoutes, summaryRoutes);
+app.use('/api/children', authenticate, eventRoutes, taskRoutes, entryRoutes, linkRoutes, summaryRoutes);
 app.use('/api/summaries', authenticate, feedbackRoutes);
 app.use('/api', skeletonRoutes);
 
