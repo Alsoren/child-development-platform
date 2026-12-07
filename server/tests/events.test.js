@@ -167,10 +167,15 @@ describe('GET /api/children/:id/events?week=', () => {
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const day = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-    insertEvent(childId, parent.id, 'Today event', `${day} 12:00`, `${day} 12:30`);
-    const res = await get(parent);
-    expect(res.status).toBe(200);
-    expect(titles(res)).toContain('Today event');
+    const { lastInsertRowid } = insertEvent(childId, parent.id, 'Today event', `${day} 12:00`, `${day} 12:30`);
+    try {
+      const res = await get(parent);
+      expect(res.status).toBe(200);
+      expect(titles(res)).toContain('Today event');
+    } finally {
+      // "Today" can fall into the fixed week used by the other tests, so remove the event again.
+      db.prepare('DELETE FROM events WHERE id = ?').run(lastInsertRowid);
+    }
   });
 
   test('a linked specialist can read the week', async () => {
